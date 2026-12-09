@@ -67,7 +67,6 @@ ingress:
   annotations:
     # Automatically issue a TLS certificate for this ingress hostname
     kubernetes.io/tls-acme: "true"
-    cert-manager.io/cluster-issuer: letsencrypt-production
 
     # Define Traefik strict TLS rules and Middlewares for ForwardAuth
     kubernetes.io/ingress.class: traefik
