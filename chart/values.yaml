@@ -70,7 +70,8 @@ ingress:
 
     # Define Traefik strict TLS rules and Middlewares for ForwardAuth
     kubernetes.io/ingress.class: traefik
-    traefik.ingress.kubernetes.io/router.middlewares: openenzymedb-oed-staging-cors-header@kubernetescrd
+    # CORS from this chart's own Middleware (extraDeploy below), prod origins
+    traefik.ingress.kubernetes.io/router.middlewares: openenzymedb-oed-api-cors-header@kubernetescrd
     traefik.ingress.kubernetes.io/router.tls: "true"
 
 
@@ -103,3 +104,39 @@ extraDeploy:
           name: moldb-oed-api
           namespace: openenzymedb
         type: Opaque
+
+  # CORS for this API (referenced by ingress.annotations above). Was openenzymedb-oed-staging-cors-header from
+  # the oauth2-proxy-openenzymedb-staging app (staging origins only) on this prod host. Origins as in the prod
+  # oed-cors-header.
+  - apiVersion: traefik.io/v1alpha1
+    kind: Middleware
+    metadata:
+      name: oed-api-cors-header
+      namespace: openenzymedb
+    spec:
+      headers:
+        accessControlAllowCredentials: true
+        accessControlAllowHeaders:
+          - Origin
+          - X-Requested-With
+          - X-Retry-In
+          - Retry-After
+          - Content-Type
+          - content-type
+          - Accept
+          - Authorization
+        accessControlAllowMethods:
+          - GET
+          - OPTIONS
+          - PUT
+          - DELETE
+          - POST
+          - PATCH
+        accessControlAllowOriginList:
+          - https://*.openenzymedb.platform.moleculemaker.org
+          - https://openenzymedb.platform.moleculemaker.org
+          - https://*.cleandb.platform.moleculemaker.org
+          - https://cleandb.platform.moleculemaker.org
+        accessControlExposeHeaders:
+          - X-Retry-In
+          - Retry-After
